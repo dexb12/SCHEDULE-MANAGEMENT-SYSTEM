@@ -1,20 +1,22 @@
-import dbConnection from "../config/db";
+import pool from "../config/db.js";
 
-const getAllNurses = async (req, res) => {
+export const getAllNurses = async (req, res) => {
   try {
     const [rows] = await pool.execute(`
       SELECT id, name, department, shift
       FROM nurses
       `);
+
+    res.status(200).json({ success: true, data: rows });
   } catch (error) {
     console.error("Error executing query:", error);
     res
       .status(500)
-      .json({ message: "Failed to fetch notes nurses from the database" });
+      .json({ message: "Failed to fetch nurses from the database" });
   }
 };
 
-const getNurseById = async (req, res) => {
+export const getNurseById = async (req, res) => {
   try {
     const [rows] = await pool.execute(
       `
@@ -34,7 +36,7 @@ const getNurseById = async (req, res) => {
   }
 };
 
-const addNurse = async (req, res) => {
+export const addNurse = async (req, res) => {
   try {
     const { name, department, shift } = req.body;
 
@@ -54,8 +56,56 @@ const addNurse = async (req, res) => {
     res.status(201).json({
       success: true,
       message: "Nurse added successfully",
-      id: result.id,
+      id: result.insertId,
     });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const updateNurse = async (req, res) => {
+  try {
+    const { name, department, shift } = req.body;
+    const [result] = await pool.execute(
+      `
+      UPDATE nurses
+      SET name = ?, department = ?, shift = ?
+      WHERE id = ?
+      `,
+      [name, department, shift, req.params.id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Nurse not found" });
+    }
+    res
+      .status(200)
+      .json({ success: true, message: "Nurse updated successfully" });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const deleteNurse = async (req, res) => {
+  try {
+    const [result] = await pool.execute(
+      `
+      DELETE FROM nurses
+      WHERE id = ?
+      `,
+      [req.params.id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Nurse not found" });
+    }
+    res
+      .status(200)
+      .json({ success: true, message: "Nurse deleted successfully" });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

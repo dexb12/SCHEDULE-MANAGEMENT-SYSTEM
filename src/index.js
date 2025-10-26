@@ -1,19 +1,14 @@
 import "../src/config/db.js";
 import express from "express";
 import dotenv from "dotenv";
-
-import {
-  getAllNurses,
-  getNurseById,
-  addNurse,
-  updateNurse,
-  deleteNurse,
-} from "./controllers/nurseController.js";
+import nurseRoutes from "./routes/nurseRoutes.js";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT;
+
+app.use("/nurses", nurseRoutes);
 
 app.get("/api", (req, res) => {
   res.send("Schedule API is running...");
