@@ -2,9 +2,6 @@ import mysql from "mysql2";
 import dotenv from "dotenv";
 dotenv.config();
 
-console.log("DB_HOST:", process.env.DB_HOST);
-console.log("DB_USER:", process.env.DB_USER);
-console.log("DB_PASSWORD:", process.env.DB_PASSWORD);
 console.log("DB_NAME:", process.env.DB_NAME);
 
 // Create a connection pool (handles multiple requests efficiently)
@@ -18,13 +15,15 @@ const dbConnection = mysql
   .promise();
 
 // Test connection
-dbConnection.getConnection((err, connection) => {
-  if (err) {
-    console.error("Database connection failed:", err);
-  } else {
+
+(async () => {
+  try {
+    const connection = await dbConnection.getConnection();
     console.log("Connected to MySQL database.");
-    connection.release(); // release connection after testing
+    connection.release();
+  } catch (err) {
+    console.error("Database connection failed:", err);
   }
-});
+})();
 
 export default dbConnection;
